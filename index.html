@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>حاسبة الديكور المهنية v7</title>
+
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="حاسبة الديكور">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <style>
+        :root { --primary: #27ae60; --dark: #2c3e50; --bg: #f8f9fa; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); display: flex; justify-content: center; padding: 20px; margin: 0; }
+        .card { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+        .tabs { display: flex; gap: 5px; margin-bottom: 20px; background: #eee; padding: 5px; border-radius: 12px; flex-wrap: wrap; }
+        .tab { flex: 1; min-width: 80px; padding: 10px; text-align: center; cursor: pointer; border-radius: 8px; font-weight: bold; transition: 0.3s; font-size: 11px; }
+        .active-tab { background: var(--primary); color: white; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: var(--dark); font-size: 14px; }
+        input, select { width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 10px; box-sizing: border-box; font-size: 16px; outline: none; background: white; }
+        button { width: 100%; padding: 15px; background-color: var(--dark); color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; margin-top: 10px; cursor: pointer; }
+        .results { margin-top: 20px; display: none; }
+        .res-box { background: #f0fdf4; border-radius: 12px; padding: 15px; margin-bottom: 10px; border-right: 5px solid var(--primary); }
+        .item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e0e0e0; }
+        .val-text { font-weight: bold; color: var(--dark); }
+        .total-price { font-size: 1.3em; color: #e67e22; text-align: center; margin-top: 15px; padding: 15px; background: #fff3e0; border-radius: 10px; }
+        .hidden { display: none; }
+        .switch-row { display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; padding: 10px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #eee; }
+        .switch-row input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2 style="text-align:center; color:var(--dark);">حاسبة التنفيذ الاحترافي</h2>
+    
+    <div class="tabs">
+        <div id="tab1" class="tab active-tab" onclick="switchMode('linear')">بوكس فقط</div>
+        <div id="tab2" class="tab" onclick="switchMode('area')">فلات (ركم)</div>
+        <div id="tab3" class="tab" onclick="switchMode('full')">فلات + بوكس</div>
+        <div id="tab4" class="tab" onclick="switchMode('wall')">ديكور جدران</div>
+    </div>
+
+    <div class="input-group">
+        <label id="labelL">طول الغرفة / الجدار (م):</label>
+        <input type="number" id="L" placeholder="0.00" step="0.1">
+    </div>
+    <div class="input-group">
+        <label id="labelW">عرض الغرفة / ارتفاع الجدار (م):</label>
+        <input type="number" id="W" placeholder="0.00" step="0.1">
+    </div>
+
+    <div id="ceiling-options">
+        <div class="input-group">
+            <label>عرض البوكس الجانبي (سم):</label>
+            <input type="number" id="boxW" value="40">
+        </div>
+        <div class="input-group">
+            <label>طريقة إنهاء الحافة:</label>
+            <select id="lipType" onchange="toggleLipHeight()">
+                <option value="gypsum">شفة جبسنبورد (4 زوايا)</option>
+                <option value="cornice">سحبة كورنيش (3 زوايا)</option>
+            </select>
+        </div>
+        <div id="lip-height-group" class="input-group">
+            <label>ارتفاع الشفة (سم):</label>
+            <input type="number" id="lipH" value="5">
+        </div>
+    </div>
+
+    <div id="wall-options" class="hidden">
+        <div class="switch-row">
+            <span>تغليف ركم جبس كامل للجدار</span>
+            <input type="checkbox" id="wallGypsumFull">
+        </div>
+        
+        <div class="input-group">
+            <label>إضافة بديل (خشب / رخام):</label>
+            <select id="wallExtraType" onchange="toggleWallExtras()">
+                <option value="none">بدون</option>
+                <option value="wood">بديل خشب</option>
+                <option value="marble">بديل رخام</option>
+                <option value="both">كلاهما</option>
+            </select>
+        </div>
+        
+        <div id="wallExtraDistGroup" class="input-group hidden">
+            <label>مسافة عرض الإضافة (سم):</label>
+            <input type="number" id="wallExtraWidth" placeholder="60">
+        </div>
+
+        <div style="border-top: 1px solid #ddd; margin: 15px 0; padding-top: 10px;">
+            <label>سحبات المساطر (Molding):</label>
+            <div class="input-group">
+                <input type="number" id="wallFrameCount" placeholder="عدد الإطارات">
+            </div>
+            <div style="display:flex; gap:10px;">
+                <input type="number" id="frameW" placeholder="عرض (سم)">
+                <input type="number" id="frameH" placeholder="طول (سم)">
+            </div>
+        </div>
+
+        <div class="switch-row">
+            <span>تفعيل دبل سحبات</span>
+            <input type="checkbox" id="doubleFrame" onchange="toggleDoubleDist()">
+        </div>
+        <div id="doubleDistGroup" class="input-group hidden">
+            <label>المسافة بين السحبتين (سم):</label>
+            <input type="number" id="doubleDist" value="5">
+        </div>
+    </div>
+
+    <button onclick="calculate()">احسب المواد والتكلفة</button>
+
+    <div id="results" class="results">
+        <div class="res-box" style="background:#e8f4fd; border-right-color:#2980b9;">
+            <div class="item">
+                <span id="res-label">القياس المحسوب:</span>
+                <span class="val-text" id="res-main-val">0</span>
+            </div>
+        </div>
+        <div id="material-list"></div>
+        <div class="total-price">إجمالي التكلفة المتوقعة: <br><strong id="res-total">0</strong> د.ع</div>
+    </div>
+</div>
+
+<script>
+    let mode = 'linear';
+
+    function switchMode(newMode) {
+        mode = newMode;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active-tab'));
+        const tabMap = { 'linear':'tab1', 'area':'tab2', 'full':'tab3', 'wall':'tab4' };
+        document.getElementById(tabMap[newMode]).classList.add('active-tab');
+        
+        document.getElementById('ceiling-options').classList.toggle('hidden', mode === 'wall' || mode === 'area');
+        document.getElementById('wall-options').classList.toggle('hidden', mode !== 'wall');
+        
+        document.getElementById('labelL').innerText = (mode === 'wall') ? "طول الجدار (م):" : "طول الغرفة (م):";
+        document.getElementById('labelW').innerText = (mode === 'wall') ? "ارتفاع الجدار (م):" : "عرض الغرفة (م):";
+        
+        document.getElementById('results').style.display = 'none';
+    }
+
+    function toggleLipHeight() {
+        const type = document.getElementById('lipType').value;
+        document.getElementById('lip-height-group').style.display = (type === 'gypsum' ? 'block' : 'none');
+    }
+
+    function toggleWallExtras() {
+        const val = document.getElementById('wallExtraType').value;
+        document.getElementById('wallExtraDistGroup').classList.toggle('hidden', val === 'none');
+    }
+
+    function toggleDoubleDist() {
+        const isChecked = document.getElementById('doubleFrame').checked;
+        document.getElementById('doubleDistGroup').classList.toggle('hidden', !isChecked);
+    }
+
+    function calculate() {
+        const L = parseFloat(document.getElementById('L').value) || 0;
+        const W = parseFloat(document.getElementById('W').value) || 0;
+        if (!L || !W) { alert("يرجى إدخال القياسات"); return; }
+
+        let boards = 0, angles = 0, channels = 0, omega = 0, extrasHTML = "", mainValText = "";
+        let totalPrice = 0;
+
+        if (mode === 'wall') {
+            mainValText = `${L}م طولي × ${W}م ارتفاع`;
+            
+            if (document.getElementById('wallGypsumFull').checked) {
+                boards = Math.ceil((L * W) / 2.88);
+                angles = Math.ceil((L + W) * 2 / 3); 
+                omega = Math.ceil(((L / 0.6) + 1) * W / 3);
+                channels = Math.ceil(((W / 1) + 1) * L / 3);
+            }
+
+            const extraType = document.getElementById('wallExtraType').value;
+            if (extraType !== 'none') {
+                const eWidth = parseFloat(document.getElementById('wallExtraWidth').value) / 100 || 0;
+                let boardExtra = Math.ceil(eWidth / 1.22);
+                extrasHTML += `<div class="item"><span>ألواح بديل (122×244):</span> <span class="val-text">${boardExtra}</span></div>`;
+            }
+
+            let fCount = parseInt(document.getElementById('wallFrameCount').value) || 0;
+            let fW = parseFloat(document.getElementById('frameW').value) / 100 || 0;
+            let fH = parseFloat(document.getElementById('frameH').value) / 100 || 0;
+            let totalMolding = fCount * (fW + fH) * 2;
+            
+            if (document.getElementById('doubleFrame').checked) {
+                const dist = parseFloat(document.getElementById('doubleDist').value) / 100 || 0;
+                totalMolding += fCount * ((fW - dist*2) + (fH - dist*2)) * 2;
+            }
+            
+            if (totalMolding > 0) {
+                extrasHTML += `<div class="item"><span>مساطر الإطارات:</span> <span class="val-text">${totalMolding.toFixed(1)} م.ط</span></div>`;
+            }
+            totalPrice = (boards * 9500) + (angles * 1000) + (channels * 3000) + (omega * 2500) + (totalMolding * 3000); 
+        } else {
+            const perimeter = (L + W) * 2;
+            const area = L * W;
+            const boxW = (parseFloat(document.getElementById('boxW').value) || 0) / 100;
+            const lipH = (parseFloat(document.getElementById('lipH').value) || 0) / 100;
+
+            if (mode === 'linear') {
+                mainValText = perimeter.toFixed(2) + " م.ط";
+                boards = Math.ceil((perimeter * (boxW + 0.15 + lipH)) / 2.8) + 1;
+                angles = Math.ceil(perimeter * 4 / 3);
+                channels = Math.ceil(perimeter / 2.5);
+            } else if (mode === 'area' || mode === 'full') {
+                mainValText = area.toFixed(2) + " م2";
+                boards = Math.ceil(area / 2.8) + (mode === 'full' ? 2 : 0);
+                omega = Math.ceil(((L / 0.6) + 1) * W / 3);
+                channels = Math.ceil(((W / 1) + 1) * L / 3);
+                angles = Math.ceil(perimeter / 3);
+            }
+            totalPrice = (boards * 9500) + (angles * 1000) + (channels * 3000) + (omega * 2500);
+        }
+
+        document.getElementById('res-main-val').innerText = mainValText;
+        document.getElementById('material-list').innerHTML = `
+            <div class="res-box">
+                ${boards > 0 ? `<div class="item"><span>ألواح جبسنبورد:</span> <span class="val-text">${boards}</span></div>` : ''}
+                ${angles > 0 ? `<div class="item"><span>زوايا حديد:</span> <span class="val-text">${angles}</span></div>` : ''}
+                ${channels > 0 ? `<div class="item"><span>چنل (C):</span> <span class="val-text">${channels}</span></div>` : ''}
+                ${omega > 0 ? `<div class="item"><span>أوميكا:</span> <span class="val-text">${omega}</span></div>` : ''}
+                ${extrasHTML}
+            </div>`;
+        document.getElementById('res-total').innerText = totalPrice.toLocaleString();
+        document.getElementById('results').style.display = 'block';
+    }
+</script>
+</body>
+</html>
